@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>agentfikr — Fikr as Hub for AI Agents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=DM+Sans:wght@400;500&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --teal: #00C9B1;
+    --teal-dark: #04342C;
+    --teal-light: #E1F5EE;
+    --teal-mid: #085041;
+    --amber: #F59E0B;
+    --bg: #ffffff;
+    --bg2: #f7f8fa;
+    --border: rgba(0,0,0,0.08);
+    --text: #0f1117;
+    --text2: #5a6170;
+    --text3: #8a93a0;
+    --console-bg: #0D1117;
+    --console-border: #2A3040;
+    --console-box: #161B25;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1117;
+      --bg2: #161b25;
+      --border: rgba(255,255,255,0.08);
+      --text: #eef0f4;
+      --text2: #8a93a8;
+      --text3: #5a6170;
+    }
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* NAV */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2.5rem;
+    border-bottom: 0.5px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .logo span { color: var(--teal); }
+  .nav-badge {
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: var(--teal);
+    color: var(--teal-dark);
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 5rem 2.5rem 3.5rem;
+    border-bottom: 0.5px solid var(--border);
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 1.2rem;
+  }
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: clamp(36px, 5vw, 56px);
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 1.2rem;
+    max-width: 640px;
+  }
+  h1 em { font-style: normal; color: var(--teal); }
+  .hero-sub {
+    font-size: 16px;
+    color: var(--text2);
+    max-width: 540px;
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+  }
+
+  /* CONSOLE */
+  .console {
+    background: var(--console-bg);
+    border-radius: 12px;
+    padding: 1.2rem 1.5rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    line-height: 1.9;
+    max-width: 640px;
+    border: 1px solid var(--console-border);
+  }
+  .console .prompt { color: #7E8A9F; }
+  .console .cmd { color: #E6EDF3; }
+  .console .out-ok { color: #00C9B1; }
+  .console .out-dim { color: #4A5568; }
+  .console .out-amber { color: #F59E0B; }
+  .cursor {
+    display: inline-block;
+    width: 7px;
+    height: 14px;
+    background: var(--teal);
+    animation: blink 1s step-end infinite;
+    vertical-align: -3px;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* STATS */
+  .stats-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 2.5rem;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 3rem 0;
+  }
+  .stat {
+    background: var(--bg);
+    padding: 1.5rem 1rem;
+    text-align: center;
+  }
+  .stat-n {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 30px;
+    letter-spacing: -1px;
+    color: var(--teal);
+  }
+  .stat-l {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* SECTIONS */
+  section {
+    padding: 3rem 2.5rem;
+    border-bottom: 0.5px solid var(--border);
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .section-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    margin-bottom: 0.4rem;
+    letter-spacing: -0.5px;
+  }
+  .section-sub {
+    font-size: 13.5px;
+    color: var(--text2);
+    margin-bottom: 2rem;
+  }
+
+  /* FEATURE CARDS */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 700px) { .cards { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--bg2);
+    border-radius: 12px;
+    padding: 1.3rem;
+    border: 0.5px solid var(--border);
+  }
+  .card-icon {
+    font-size: 22px;
+    margin-bottom: 0.8rem;
+    color: var(--teal);
+  }
+  .card-icon svg { width: 22px; height: 22px; stroke: var(--teal); fill: none; stroke-width: 1.7; }
+  .card-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 0.4rem;
+  }
+  .card-body { font-size: 13px; color: var(--text2); line-height: 1.55; }
+
+  /* ARCH */
+  .arch {
+    background: var(--console-bg);
+    border-radius: 12px;
+    padding: 1.8rem;
+    border: 1px solid var(--console-border);
+  }
+  .arch-label {
+    font-size: 10px;
+    color: #4A5568;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+  .arch-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .arch-row:last-child { margin-bottom: 0; }
+  .arch-box {
+    background: var(--console-box);
+    border: 0.5px solid var(--console-border);
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: #E6EDF3;
+  }
+  .arch-box.teal { border-color: var(--teal); color: var(--teal); }
+  .arch-box.amber { border-color: var(--amber); color: var(--amber); }
+  .arch-arrow { color: #4A5568; font-size: 16px; }
+
+  /* USE CASES */
+  .use-cases {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 600px) { .use-cases { grid-template-columns: 1fr; } }
+  .uc {
+    background: var(--bg2);
+    border-radius: 12px;
+    padding: 1.2rem;
+    border: 0.5px solid var(--border);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .uc-tag {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: var(--teal-light);
+    color: var(--teal-mid);
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .uc-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .uc-desc { font-size: 12.5px; color: var(--text2); line-height: 1.45; }
+
+  /* CTA */
+  .cta-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 2.5rem 3rem;
+  }
+  .cta-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    background: var(--bg2);
+    border-radius: 12px;
+    padding: 2rem 2.5rem;
+    border: 0.5px solid var(--border);
+    margin-top: 2.5rem;
+  }
+  .cta-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: -0.3px;
+  }
+  .cta-sub { font-size: 13px; color: var(--text2); margin-top: 4px; }
+  .cta-btn {
+    background: var(--teal);
+    color: var(--teal-dark);
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 13.5px;
+    padding: 11px 26px;
+    border-radius: 9px;
+    border: none;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    text-decoration: none;
+    display: inline-block;
+    transition: opacity 0.15s;
+  }
+  .cta-btn:hover { opacity: 0.85; }
+
+  /* FOOTER */
+  footer {
+    padding: 1.2rem 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--text3);
+    border-top: 0.5px solid var(--border);
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* STACK PILLS */
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1.2rem; }
+  .pill {
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: var(--text2);
+    font-family: 'DM Mono', monospace;
+  }
+  .pill.teal {
+    background: var(--teal-light);
+    color: var(--teal-mid);
+    border-color: #5DCAA5;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="logo">agent<span>fikr</span></a>
+  <span class="nav-badge">AI Agent Marketplace</span>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="eyebrow">Agent Marketplace Platform</div>
+  <h1><em>Fikr</em> as Hub<br>for AI Agents</h1>
+  <p class="hero-sub">agentfikr is a marketplace where developers publish, discover, and run production-ready AI agents — with a built-in security pipeline, credit-based billing, and cloud-native deployment.</p>
+  <div class="console">
+    <div><span class="prompt">$ </span><span class="cmd" id="typed-cmd"></span><span class="cursor" id="cur1"></span></div>
+    <div id="console-out" style="margin-top:6px"></div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-wrap">
+  <div class="stats">
+    <div class="stat"><div class="stat-n">3 500 €</div><div class="stat-l">Coût marginal / mois</div></div>
+    <div class="stat"><div class="stat-n">M9</div><div class="stat-l">Break-even estimé</div></div>
+    <div class="stat"><div class="stat-n">24</div><div class="stat-l">Tables PostgreSQL</div></div>
+    <div class="stat"><div class="stat-n">3-tier</div><div class="stat-l">Security pipeline</div></div>
+  </div>
+</div>
+
+<!-- WHAT IT DOES -->
+<section>
+  <div class="section-title">What agentfikr does</div>
+  <div class="section-sub">A full platform for the agent economy — publish, validate, deploy, monetize</div>
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      </div>
+      <div class="card-title">Agent Registry</div>
+      <div class="card-body">Developers publish containerized agents with versioning, documentation, and usage examples. Marketplace browsing by category, rating, and domain.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div class="card-title">Security Validation Pipeline</div>
+      <div class="card-body">3-level review: auto-block on known threats → behavioral sandbox → GDPR & quality audit. No unchecked agent reaches production.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      </div>
+      <div class="card-title">Credit-based Billing</div>
+      <div class="card-body">Stripe integration. Users buy credit bundles; publishers earn per execution. Transparent metering, no hidden costs.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div class="card-title">Cloud-native Runtime</div>
+      <div class="card-body">Kubernetes orchestration, Redis/Celery task queues, autoscaling workers. Agents run in isolated containers with resource limits.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      </div>
+      <div class="card-title">Admin Console</div>
+      <div class="card-body">7-tab dashboard: user management, agent approvals, billing oversight, security incidents, analytics.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      </div>
+      <div class="card-title">API-first Access</div>
+      <div class="card-body">Full REST API for programmatic agent invocation. Webhook callbacks, streaming output, and SDK support for Node.js and Python.</div>
+    </div>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<section>
+  <div class="section-title">Technical stack</div>
+  <div class="section-sub">Built for scalability from day one</div>
+  <div class="arch">
+    <div class="arch-label">Frontend</div>
+    <div class="arch-row">
+      <div class="arch-box teal">Next.js 14</div>
+      <div class="arch-box">React</div>
+      <div class="arch-box">Tailwind CSS</div>
+    </div>
+    <div class="arch-label">Backend</div>
+    <div class="arch-row">
+      <div class="arch-box teal">FastAPI</div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box">PostgreSQL</div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box">Redis</div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box amber">Celery Workers</div>
+    </div>
+    <div class="arch-label">Infra &amp; Deployment</div>
+    <div class="arch-row">
+      <div class="arch-box teal">Kubernetes</div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box">Docker containers</div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box amber">Stripe Billing</div>
+    </div>
+  </div>
+  <div class="pills">
+    <span class="pill teal">EKS / GKE</span>
+    <span class="pill teal">RDS PostgreSQL</span>
+    <span class="pill teal">ElastiCache Redis</span>
+    <span class="pill teal">S3 / Object Storage</span>
+    <span class="pill teal">CDN</span>
+    <span class="pill">Stripe</span>
+    <span class="pill">GitHub Actions CI/CD</span>
+    <span class="pill">Terraform</span>
+  </div>
+</section>
+
+<!-- USE CASES -->
+<section>
+  <div class="section-title">Agent use cases</div>
+  <div class="section-sub">First cohort of agents targeted at launch</div>
+  <div class="use-cases">
+    <div class="uc">
+      <span class="uc-tag">Fintech</span>
+      <div>
+        <div class="uc-name">Trading Signal Agent</div>
+        <div class="uc-desc">Real-time market analysis with configurable strategies and risk parameters</div>
+      </div>
+    </div>
+    <div class="uc">
+      <span class="uc-tag">HR Tech</span>
+      <div>
+        <div class="uc-name">CV Screening Agent</div>
+        <div class="uc-desc">Automated candidate ranking against job descriptions with bias audit</div>
+      </div>
+    </div>
+    <div class="uc">
+      <span class="uc-tag">Legal</span>
+      <div>
+        <div class="uc-name">Contract Review Agent</div>
+        <div class="uc-desc">Clause extraction, risk flagging, and GDPR compliance checks</div>
+      </div>
+    </div>
+    <div class="uc">
+      <span class="uc-tag">DevOps</span>
+      <div>
+        <div class="uc-name">Infrastructure Audit Agent</div>
+        <div class="uc-desc">Cloud cost optimisation, security posture analysis, IaC drift detection</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-wrap">
+  <div class="cta-bar">
+    <div>
+      <div class="cta-title">agentfikr — Stealth beta 2026</div>
+      <div class="cta-sub">Co-founders: Malek Lamari &amp; team — Indepia SAS, Rouen, France</div>
+    </div>
+    <a href="mailto:contact@agentfikr.io" class="cta-btn">Get in touch →</a>
+  </div>
+</div>
+
+<footer>
+  <span>agentfikr.io — The AI Agent Marketplace</span>
+  <span>GDPR-compliant · Stealth beta 2026</span>
+</footer>
+
+<script>
+const lines = [
+  { type: 'cmd', text: 'agentfikr deploy --agent=trading-bot --env=prod' },
+  { type: 'gap' },
+  { type: 'out-ok', text: '✓ Security validation passed (3/3 checks)' },
+  { type: 'out-dim', text: '  ├─ auto-block scan      OK' },
+  { type: 'out-dim', text: '  ├─ sandbox behavioral    OK' },
+  { type: 'out-dim', text: '  └─ GDPR & quality        OK' },
+  { type: 'gap' },
+  { type: 'out-amber', text: '⚡ Deploying to cluster (eu-west-1)...' },
+  { type: 'out-ok', text: '✓ Agent live at agentfikr.io/agents/trading-bot' },
+];
+
+const cmdEl = document.getElementById('typed-cmd');
+const cur1 = document.getElementById('cur1');
+const outEl = document.getElementById('console-out');
+const fullCmd = lines[0].text;
+let i = 0;
+
+function typeCmd() {
+  if (i < fullCmd.length) {
+    cmdEl.textContent += fullCmd[i++];
+    setTimeout(typeCmd, 28);
+  } else {
+    cur1.style.display = 'none';
+    setTimeout(showLines, 500);
+  }
+}
+
+let li = 1;
+function showLines() {
+  if (li >= lines.length) return;
+  const l = lines[li++];
+  if (l.type === 'gap') {
+    outEl.appendChild(document.createElement('br'));
+  } else {
+    const d = document.createElement('div');
+    d.className = l.type;
+    d.textContent = l.text;
+    d.style.opacity = '0';
+    d.style.transition = 'opacity 0.3s';
+    outEl.appendChild(d);
+    requestAnimationFrame(() => requestAnimationFrame(() => { d.style.opacity = '1'; }));
+  }
+  setTimeout(showLines, l.type === 'gap' ? 100 : 220);
+}
+
+setTimeout(typeCmd, 800);
+</script>
+
+</body>
+</html>
